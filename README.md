@@ -13,6 +13,9 @@ All people, businesses, movements and documents are invented by the demo data lo
 ## What it does
 
 **For the business**
+- **Overview**: the balance, this month's money in and out against last month, twelve months of income and
+  expenses, the balance at each month's end, the biggest expense categories, the next loan instalment and
+  the latest movements, in charts that draw themselves once (and stay still for anyone who asks for less motion).
 - **Current account** with a Greek IBAN, every movement and the balance after it.
 - **Receipts and invoices** (PDF, JPEG, PNG) are uploaded and read by document AI: OCR, ΑΦΜ, date, amounts,
   VAT and a suggested expense category. The owner checks what was read, corrects it and confirms.

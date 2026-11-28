@@ -33,9 +33,13 @@ Show the diagram at the top of the README.
 
 ## 0:45 The account and the ledger (1 min): window A, Jack
 
-1. **Jack's Café** → tab **Λογαριασμοί**: the balance and a year of movements.
+1. **Jack's Café** opens on **Επισκόπηση**: the balance, this month against the last, a year of income and
+   expenses and the balance month by month. Hover a month for its figures; **Πίνακας** shows them as a table.
+2. Tab **Λογαριασμοί**: the balance and a year of movements.
 
-> Every movement is a journal entry whose lines add up to zero. The database itself refuses an entry that
+> The overview keeps no history of its own: each month's closing balance is today's balance less everything
+> booked after that month ended, read from the ledger, and the months are cut in Athens time. Every movement is
+> a journal entry whose lines add up to zero. The database itself refuses an entry that
 > does not balance and any change to an old one, so a bug in the code cannot create or lose money. Entries
 > lock the accounts they touch in a fixed order, so two at once never deadlock or overdraw.
 
