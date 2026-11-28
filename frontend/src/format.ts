@@ -30,3 +30,7 @@ export function formatLongDay(isoDate: string): string {
 export function formatRate(rate: number): string {
   return rateFormat.format(rate)
 }
+
+/** Month names for charts (short) and headings, January first. */
+export const MONTHS = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μάι', 'Ιουν', 'Ιουλ', 'Αύγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ']
+export const MONTH_NAMES = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος']

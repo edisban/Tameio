@@ -5,9 +5,10 @@ import { colourFor, initials } from '../../app/theme'
 import { AssistantDrawer } from '../assistant/AssistantDrawer'
 import { useBusiness } from './api'
 
-export type BusinessSection = 'accounts' | 'documents' | 'accounting' | 'loans'
+export type BusinessSection = 'overview' | 'accounts' | 'documents' | 'accounting' | 'loans'
 
 const sections: { value: BusinessSection; label: string; path: string }[] = [
+  { value: 'overview', label: 'Επισκόπηση', path: '/overview' },
   { value: 'accounts', label: 'Λογαριασμοί', path: '/accounts' },
   { value: 'documents', label: 'Παραστατικά', path: '' },
   { value: 'accounting', label: 'Λογιστικά', path: '/accounting' },

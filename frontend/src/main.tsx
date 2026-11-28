@@ -24,6 +24,7 @@ import { AccountingPage } from './features/accounting/AccountingPage'
 import { BusinessesPage } from './features/businesses/BusinessesPage'
 import { BusinessDocumentsPage } from './features/documents/BusinessDocumentsPage'
 import { DocumentPage } from './features/documents/DocumentPage'
+import { OverviewPage } from './features/overview/OverviewPage'
 
 // When the session runs out, any call answers 401: forget the user, and RequireSession sends them to sign in
 function onError(error: Error) {
@@ -62,6 +63,7 @@ const router = createBrowserRouter([
       { path: 'bank/ledger', element: <LedgerPage /> },
       { path: 'businesses', element: <BusinessesPage /> },
       { path: 'businesses/:businessId', element: <BusinessDocumentsPage /> },
+      { path: 'businesses/:businessId/overview', element: <OverviewPage /> },
       { path: 'businesses/:businessId/accounting', element: <AccountingPage /> },
       { path: 'businesses/:businessId/accounts', element: <AccountsPage /> },
       { path: 'businesses/:businessId/loans', element: <LoansPage /> },

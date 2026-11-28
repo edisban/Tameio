@@ -29,12 +29,10 @@ import { Link as RouterLink, useParams } from 'react-router'
 import { useBusiness } from '../businesses/api'
 import { BusinessHeader } from '../businesses/BusinessHeader'
 import { categoryLabel, categoryLabels } from '../documents/categories'
-import { formatDay, formatMoney } from '../../format'
+import { formatDay, formatMoney, MONTH_NAMES, MONTHS } from '../../format'
 import { downloadExpenses, useExpenses, useYearSummary, type YearSummary } from './api'
 import { BarList, ColumnChart } from './charts'
 
-const MONTHS = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μάι', 'Ιουν', 'Ιουλ', 'Αύγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ']
-const MONTH_NAMES = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος']
 const num = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const
 
 function StatTile({ label, value, note }: { label: string; value: string; note: string }) {
