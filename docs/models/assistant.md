@@ -9,7 +9,7 @@ face at the bottom right of every business page.
 | Task | A business owner's question in, a short answer in Greek out, with what was looked up and the document it came from |
 | Model | By default `openai/gpt-oss-120b` on **Groq** (`TAMEIO_ASSISTANT_PROVIDER=groq`, `GROQ_API_KEY`); or Claude Opus 5.5 (`claude-opus-5-5`) through the Anthropic API at low effort, with the server-side fallback (`TAMEIO_ASSISTANT_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`) |
 | Orchestration | A LangGraph graph: the model, tools, back to the model, until it answers, at most six turns. One graph per provider, the same prompt, tools and rules; only the wire format differs |
-| Retrieval | The bank's documents (`ml/assistant/src/assistant/knowledge/`) split by LangChain's Markdown splitter, embedded with `paraphrase-multilingual-MiniLM-L12-v2` as ONNX (fastembed), searched by a **hybrid** score: cosine similarity plus the share of the question's words found in the passage |
+| Retrieval | The bank's documents (`ml/assistant/src/assistant/knowledge/`) split into one passage per `##` section, embedded with `paraphrase-multilingual-MiniLM-L12-v2` as ONNX (fastembed), searched by a **hybrid** score: cosine similarity plus the share of the question's words found in the passage |
 | Code | `ml/assistant/` (service), `backend/.../assistant/` (the endpoint that checks who asks), `frontend/src/features/assistant/` |
 | Decision | [ADR 0012](../adr/0012-assistant-reads-only-for-the-signed-in-business.md) |
 

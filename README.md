@@ -116,7 +116,7 @@ instalments as due, takes a PostgreSQL advisory lock first.
 | Document AI | Python, FastAPI, Pydantic, Tesseract OCR, Pillow, pypdfium2, scikit-learn (TF-IDF + logistic regression), pandas | Reads receipts, suggests an expense category, and analyses its own mistakes |
 | LLM experiment | Qwen2.5-0.5B, PyTorch, Hugging Face Transformers, PEFT (LoRA), TRL, Datasets, Google Colab | The rules-versus-LLM comparison and the fine-tuning; not part of the running app |
 | Credit risk model | pandas, numpy, scikit-learn, scipy, matplotlib, seaborn, MLflow | Trains, measures and exports the probability-of-default model that the Java core runs |
-| Assistant (Lucy) | Python, FastAPI, Pydantic, LangGraph, Groq SDK, Anthropic SDK, SQLAlchemy, LangChain text splitters, fastembed (ONNX), numpy | A tool-using agent over the business's figures, with retrieval over the bank's documents |
+| Assistant (Lucy) | Python, FastAPI, Pydantic, LangGraph, Groq SDK, Anthropic SDK, SQLAlchemy, fastembed (ONNX), numpy | A tool-using agent over the business's figures, with retrieval over the bank's documents |
 | Monitoring | Micrometer, Spring Boot Actuator, Prometheus, Grafana, prometheus-client (Python) | Requests, latency, memory, the reading queue, the bank's figures and the assistant's calls |
 | Tests | JUnit 5, Testcontainers, JaCoCo, Vitest, Testing Library, MSW, Playwright, pytest, k6 | Unit, API, component, end-to-end and load tests; coverage of at least 80% in the backend |
 | Code quality | Spotless, ESLint, TypeScript strict, ruff | Formatting and lint, checked in CI |
@@ -205,7 +205,7 @@ a **LangGraph** agent asks a language model what to look up: **Groq** (`openai/g
 - **Tools** for the business's figures: accounts, income and expenses by month, a search of movements, the expense
   book with VAT, documents waiting for the owner, loans and their instalments. They read with **SQLAlchemy**, as a
   role that can only read, always for the business the backend sent; no tool takes a business.
-- **Retrieval (RAG)** for the bank's documents: split with **LangChain**, embedded by a multilingual model run as
+- **Retrieval (RAG)** for the bank's documents: split into sections, embedded by a multilingual model run as
   **ONNX** on the CPU, and searched by a hybrid of cosine similarity and the question's words; answers cite the
   document.
 - **Evaluation**: the answering section comes first for 12 of 13 questions (9 of 12 with embeddings alone); on Groq
