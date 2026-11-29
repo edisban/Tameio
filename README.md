@@ -6,9 +6,9 @@ has. The bank's staff review each loan: an analyst recommends, a manager decides
 
 All people, businesses, movements and documents are invented by the demo data loader; there is no real money.
 
-| The business: a year of expenses | The bank: a loan case waiting for the manager |
+| The business: its overview, and Lucy answering | The bank: a loan case waiting for the manager |
 | --- | --- |
-| ![Jack's Café, the expense book by month](docs/screenshots/business-books.png) | ![Lola's Bakery, the risk score and the decision form](docs/screenshots/back-office-case.png) |
+| ![Jack's Café, the overview with Lucy answering about March's income and the next instalment](docs/screenshots/business-lucy.png) | ![Lola's Bakery, the risk score and the decision form](docs/screenshots/back-office-case.png) |
 
 ## What it does
 
