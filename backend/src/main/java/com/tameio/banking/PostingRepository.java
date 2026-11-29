@@ -51,6 +51,16 @@ interface PostingRepository extends JpaRepository<Posting, UUID> {
           and e.kind <> com.tameio.banking.EntryKind.LOAN_DISBURSEMENT""")
     List<Movement> movementsSince(UUID accountId, Instant since);
 
+    /** One movement of a business's accounts with what kind of entry booked it, for the month-by-month overview. */
+    record Flow(BigDecimal amount, Instant bookedAt, EntryKind kind) {
+    }
+
+    @Query("""
+        select new com.tameio.banking.PostingRepository$Flow(p.amount, p.bookedAt, e.kind)
+        from Posting p join p.entry e
+        where p.accountId in :accountIds and p.bookedAt >= :since""")
+    List<Flow> flowsOf(List<UUID> accountIds, Instant since);
+
     @Query("select min(p.bookedAt) from Posting p where p.accountId = :accountId")
     Optional<Instant> firstBooking(UUID accountId);
 

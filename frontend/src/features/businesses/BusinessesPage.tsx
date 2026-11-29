@@ -25,7 +25,7 @@ function BusinessCard({ business }: { business: Business }) {
         '&:hover': { borderColor: 'primary.main', boxShadow: '0 4px 16px rgba(36, 83, 166, 0.12)' },
       }}
     >
-      <CardActionArea component={Link} to={`/businesses/${business.id}`} sx={{ p: 2.5, height: '100%' }}>
+      <CardActionArea component={Link} to={`/businesses/${business.id}/overview`} sx={{ p: 2.5, height: '100%' }}>
         <Stack spacing={2}>
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Avatar variant="rounded" sx={{ width: 44, height: 44, fontWeight: 700, bgcolor: colourFor(business.name) }}>

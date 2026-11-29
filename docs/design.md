@@ -88,7 +88,7 @@ events, never each other's tables; Spring Modulith checks this in a test.
 | `identity` | User accounts and sign-in, staff and approval limits, businesses and memberships | Built |
 | `documents` | Uploads, storage, reading by document AI, extracted fields, human review | Built |
 | `accounting` | The expense book, totals by month, quarter and category, CSV export | Built |
-| `banking` | Current accounts with IBANs, the double-entry ledger, the trial balance | Built |
+| `banking` | Current accounts with IBANs, the double-entry ledger, the trial balance, a business's money by month | Built |
 | `lending` | Loan applications, the review workflow, decisions, disbursement | Done |
 | `platform` | Security, errors, persistence, storage, validation, demo data plan (shared, not a business module) | Built |
 
@@ -137,7 +137,7 @@ applied migration is never edited.
 | `DocumentUploaded` | documents | the reading queue (RabbitMQ, through the outbox) |
 | `DocumentReadRequested` | documents | the reading queue |
 | `DocumentReviewed` | documents | accounting |
-| `AccountTransactionBooked` | banking | nothing yet; lending and the overview will |
+| `AccountTransactionBooked` | banking | nothing yet; lending will |
 | `DemoBusinessReady` | identity | banking and accounting, to build a demo business's year |
 
 ## 8. AI and ML
@@ -202,6 +202,7 @@ decision ([ADR 0005](adr/0005-human-decides-every-credit-decision.md)).
 | 8 | Observability and load balancing: Prometheus, Grafana, an alert, nginx in front of one or three instances, advisory locks, k6 | Done |
 | 9 | Review of the whole codebase, README for presenting it, a ten-minute demo script | Done |
 | 10 | Assistant: a LangGraph agent on Claude with read-only tools, retrieval over the bank's documents, evaluation | Done |
+| 11 | Overview: money in and out by month in Athens time, balance history from the ledger, a dashboard with restrained motion | Done |
 
 ## 13. Later ideas
 

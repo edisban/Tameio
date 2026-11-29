@@ -160,6 +160,29 @@ class BankingApiTest {
     }
 
     @Test
+    void theCashFlowShowsTwelveMonthsEndingWithThisOnesMoneyAndBalance() throws Exception {
+        Account account = open(alpha);
+        deposit(account, "1500.00");
+        deposit(account, "250.00");
+
+        MvcTestResult flow = mvc.get().uri("/api/v1/businesses/{b}/cash-flow", alpha.businessId()).with(alpha.auth()).exchange();
+
+        assertThat(flow).hasStatusOk();
+        assertThat(flow).bodyJson().extractingPath("$.months").asArray().hasSize(12);
+        assertThat(flow).bodyJson().extractingPath("$.balance").isEqualTo(1750.00);
+        assertThat(flow).bodyJson().extractingPath("$.months[11].income").isEqualTo(1750.00);
+        assertThat(flow).bodyJson().extractingPath("$.months[11].closingBalance").isEqualTo(1750.00);
+        assertThat(flow).bodyJson().extractingPath("$.months[10].closingBalance").isEqualTo(0.0);
+        assertThat(flow).bodyJson().extractingPath("$.months[11].month").asString().matches("[0-9]{4}-[0-9]{2}");
+    }
+
+    @Test
+    void anotherBusinessesCashFlowIsNotFound() {
+        assertThat(mvc.get().uri("/api/v1/businesses/{b}/cash-flow", alpha.businessId()).with(beta.auth()).exchange())
+            .hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
     void anotherBusinessCanNeitherSeeNorUseTheAccount() throws Exception {
         Account account = open(alpha);
         deposit(account, "50.00");

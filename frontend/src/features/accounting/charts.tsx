@@ -20,8 +20,22 @@ const whole = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 })
 /** One axis style: in full under 10.000, compact above. */
 export const axisLabel = (value: number, max: number) => (max >= 10_000 ? compact.format(value) : whole.format(value))
 
+/** The width a chart's box really has, so it is drawn at screen size: columns 24px, text 11px, never scaled. */
+export function useWidth() {
+  const box = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(640)
+  useEffect(() => {
+    const element = box.current
+    if (!element || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => entry && setWidth(Math.max(280, Math.round(entry.contentRect.width))))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  return [box, width] as const
+}
+
 /** A rect with 4px rounded corners at the data end only, square at the baseline. */
-function columnPath(x: number, y: number, width: number, height: number, r = 4) {
+export function columnPath(x: number, y: number, width: number, height: number, r = 4) {
   const radius = Math.min(r, height, width / 2)
   return `M${x},${y + height} V${y + radius} Q${x},${y} ${x + radius},${y} H${x + width - radius} Q${x + width},${y} ${x + width},${y + radius} V${y + height} Z`
 }
@@ -39,16 +53,7 @@ export type Column = {
  */
 export function ColumnChart({ columns, title }: { columns: Column[]; title: string }) {
   const theme = useTheme()
-  // Drawn at the container's real width, so a column is 24px on screen and text is 11px, not scaled
-  const box = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(640)
-  useEffect(() => {
-    const element = box.current
-    if (!element || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(([entry]) => entry && setWidth(Math.max(280, Math.round(entry.contentRect.width))))
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
+  const [box, width] = useWidth()
   const height = 240
   const pad = { top: 12, right: 8, bottom: 26, left: 48 }
   const plotW = width - pad.left - pad.right

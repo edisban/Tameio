@@ -19,6 +19,12 @@ test('a business opens an account and receives money; the bank books still balan
   await expect(card).toHaveAccessibleName(/500,00/)
   await expect(page.getByRole('list', { name: 'Κινήσεις λογαριασμού' })).toContainText('+500,00')
 
+  // The overview counts the deposit as this month's income and the balance it left
+  await page.getByRole('tab', { name: 'Επισκόπηση' }).click()
+  await expect(page.getByText('Διαθέσιμο υπόλοιπο').locator('..')).toContainText('500,00')
+  await expect(page.getByRole('img', { name: 'Έσοδα και έξοδα ανά μήνα' })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Τελευταίες κινήσεις' })).toContainText('+500,00')
+
   const staff = await (await browser.newContext({ locale: 'el-GR' })).newPage()
   await signInAsAdmin(staff)
   await staff.getByRole('link', { name: 'Γενικό καθολικό' }).click()

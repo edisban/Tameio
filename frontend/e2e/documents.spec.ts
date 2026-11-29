@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
   const afm = await registerBusiness(page, 'Test Café')
   await page.getByRole('link', { name: new RegExp(`ΑΦΜ ${afm}`) }).click()
   await expect(page.getByRole('heading', { name: 'Test Café' })).toBeVisible()
+  await page.getByRole('tab', { name: 'Παραστατικά' }).click()
   await expect(page.getByText('Κανένα παραστατικό ακόμα')).toBeVisible()
 })
 
