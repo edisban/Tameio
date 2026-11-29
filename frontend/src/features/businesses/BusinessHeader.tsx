@@ -1,8 +1,7 @@
-import { Alert, Avatar, Breadcrumbs, Button, Link, Skeleton, Stack, Tab, Tabs, Typography } from '@mui/material'
-import { useState } from 'react'
+import { Alert, Avatar, Breadcrumbs, Link, Skeleton, Stack, Tab, Tabs, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router'
 import { colourFor, initials } from '../../app/theme'
-import { AssistantDrawer } from '../assistant/AssistantDrawer'
+import { AssistantChat } from '../assistant/AssistantChat'
 import { useBusiness } from './api'
 
 export type BusinessSection = 'overview' | 'accounts' | 'documents' | 'accounting' | 'loans'
@@ -18,7 +17,6 @@ const sections: { value: BusinessSection; label: string; path: string }[] = [
 /** The business's name and ΑΦΜ, and tabs for its sections. Renders the section only once the business is known. */
 export function BusinessHeader({ businessId, section }: { businessId: string; section: BusinessSection }) {
   const business = useBusiness(businessId)
-  const [assistant, setAssistant] = useState(false)
 
   return (
     <Stack spacing={2}>
@@ -45,11 +43,8 @@ export function BusinessHeader({ businessId, section }: { businessId: string; se
                 ΑΦΜ {business.data.afm}
               </Typography>
             </Stack>
-            <Button variant="outlined" onClick={() => setAssistant(true)}>
-              Βοηθός
-            </Button>
           </Stack>
-          <AssistantDrawer businessId={businessId} open={assistant} onClose={() => setAssistant(false)} />
+          <AssistantChat businessId={businessId} businessName={business.data.name} />
           <Tabs value={section} aria-label="Ενότητες επιχείρησης" sx={{ borderBottom: 1, borderColor: 'divider' }}>
             {sections.map(s => (
               <Tab key={s.value} value={s.value} label={s.label} component={RouterLink} to={`/businesses/${businessId}${s.path}`} />

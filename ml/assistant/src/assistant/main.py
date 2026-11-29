@@ -9,13 +9,14 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import anthropic
+import groq
 from fastapi import FastAPI, HTTPException
 from prometheus_client import make_asgi_app
 from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import create_engine
 
-from assistant import agent, metrics
+from assistant import agent, groq_agent, metrics
 from assistant.knowledge import FastEmbedder, KnowledgeBase
 from assistant.tools import runner
 
@@ -26,8 +27,12 @@ class Config(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="TAMEIO_ASSISTANT_")
 
     db_url: str = "postgresql+psycopg://tameio_assistant:tameio_assistant@localhost:5433/tameio"
+    # Which language model answers: Groq (open models) or Anthropic (Claude)
+    provider: Literal["groq", "anthropic"] = "groq"
+    groq_model: str = "openai/gpt-oss-120b"
     model: str = "claude-opus-5-5"
     effort: str = "low"
+    groq_api_key: SecretStr | None = Field(default=None, validation_alias="GROQ_API_KEY")
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
 
 
@@ -57,8 +62,13 @@ async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
     state["engine"] = create_engine(config.db_url, pool_pre_ping=True)
     # Embedding the documents once at start-up: a few dozen passages, a second or two
     state["knowledge"] = KnowledgeBase(FastEmbedder())
-    key = config.anthropic_api_key
-    state["client"] = anthropic.Anthropic(api_key=key.get_secret_value()) if key else None
+    if config.provider == "groq":
+        key = config.groq_api_key
+        # Groq's free tier allows a few thousand tokens a minute and says how long to wait: the SDK waits and retries
+        state["client"] = groq.Groq(api_key=key.get_secret_value(), max_retries=5) if key else None
+    else:
+        key = config.anthropic_api_key
+        state["client"] = anthropic.Anthropic(api_key=key.get_secret_value()) if key else None
     yield
     state["engine"].dispose()
 
@@ -78,14 +88,18 @@ def chat(request: ChatRequest) -> ChatReply:
         raise HTTPException(status_code=422, detail="The last message must be the user's question")
     client = state.get("client")
     if client is None:
-        raise HTTPException(status_code=503, detail="The assistant has no Claude API key configured")
+        raise HTTPException(status_code=503, detail="The assistant has no API key for its language model")
     config: Config = state["config"]
+    tools = runner(state["engine"], state["knowledge"], request.business_id)
+    conversation = [m.model_dump() for m in request.messages]
     started = time.perf_counter()
-    answer = agent.answer(
-        client,
-        agent.Settings(model=config.model, effort=config.effort),
-        runner(state["engine"], state["knowledge"], request.business_id),
-        [m.model_dump() for m in request.messages],
-    )
+    try:
+        if config.provider == "groq":
+            answer = groq_agent.answer(client, groq_agent.Settings(model=config.groq_model), tools, conversation)
+        else:
+            answer = agent.answer(client, agent.Settings(model=config.model, effort=config.effort), tools, conversation)
+    except (groq.RateLimitError, anthropic.RateLimitError) as busy:
+        # Still over the provider's limit after the retries: the backend tells the user to try again shortly
+        raise HTTPException(status_code=503, detail="The language model is busy; try again in a minute") from busy
     metrics.CONVERSATION_SECONDS.observe(time.perf_counter() - started)
     return ChatReply(reply=answer.reply, tools_used=answer.tools_used, sources=answer.sources)

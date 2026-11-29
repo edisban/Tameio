@@ -127,8 +127,9 @@ docker compose --profile app up -d --build
 Open http://localhost:5180. The first start loads the demo data (about 20 seconds): four businesses with a
 year of history, and the bank's staff.
 
-The assistant needs a Claude API key: put `ANTHROPIC_API_KEY=...` in a `.env` file next to `compose.yaml` (it is
-git-ignored). Without one, everything else works and the assistant says it is not configured.
+The assistant, Lucy, needs a key for a language model in a `.env` file next to `compose.yaml` (it is git-ignored):
+`GROQ_API_KEY=...` for Groq (the default, free tier at console.groq.com), or `TAMEIO_ASSISTANT_PROVIDER=anthropic`
+with `ANTHROPIC_API_KEY=...` for Claude. Without one, everything else works and Lucy says she is not configured.
 
 | Sign in as | Password | Who |
 | --- | --- | --- |
@@ -189,17 +190,21 @@ measure moved the estimate; a person decides. Details in the [model card](docs/m
 
 ## The assistant: an agent with tools and retrieval
 
-A business opens "Βοηθός" on any of its pages and asks in Greek. The question goes through the backend, which checks
-that the user belongs to the business, to a Python service where a **LangGraph** agent calls **Claude** (through the
-Anthropic SDK) and decides what to look up: the account, expenses by category, loans, or the bank's documents.
+**Lucy**, a round button with her face at the bottom right of every business page, answers in Greek: "how much did I
+earn in March 2026?", "how much did I pay ΔΕΗ this year?", "which receipts wait for me?", "what rate do loans have?".
+The question goes through the backend, which checks that the user belongs to the business, to a Python service where
+a **LangGraph** agent asks a language model what to look up: **Groq** (`openai/gpt-oss-120b`) by default, or
+**Claude** through the Anthropic SDK.
 
-- **Tools** read the database with **SQLAlchemy**, as a role that can only read six tables, and always for the
-  business the backend sent; no tool takes a business, so no prompt can reach another one.
-- **Retrieval (RAG)**: the bank's documents are split with **LangChain**, embedded by a multilingual model run as
-  **ONNX** on the CPU, and searched by cosine similarity; answers cite the document.
-- **Evaluation**: retrieval finds the right document for 11 of 12 questions (a CI test requires 90%); agent cases
-  check the tool called, the figure given and the refusals, against a sample database.
-- **Observability**: tokens, tool calls and latency in Prometheus.
+- **Tools** for the business's figures: accounts, income and expenses by month, a search of movements, the expense
+  book with VAT, documents waiting for the owner, loans and their instalments. They read with **SQLAlchemy**, as a
+  role that can only read, always for the business the backend sent; no tool takes a business.
+- **Retrieval (RAG)** for the bank's documents: split with **LangChain**, embedded by a multilingual model run as
+  **ONNX** on the CPU, and searched by a hybrid of cosine similarity and the question's words; answers cite the
+  document.
+- **Evaluation**: the answering section comes first for 12 of 13 questions (9 of 12 with embeddings alone); on Groq
+  the agent passes 9 of 10 cases against a sample database. Details in the [model card](docs/models/assistant.md).
+- **Observability**: calls, tokens, tool calls and latency per provider in Prometheus.
 
 Details in the [model card](docs/models/assistant.md) and [ADR 0012](docs/adr/0012-assistant-reads-only-for-the-signed-in-business.md).
 

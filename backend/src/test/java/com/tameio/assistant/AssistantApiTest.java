@@ -149,6 +149,16 @@ class AssistantApiTest {
         assertThat(privilege("expense", "INSERT")).isFalse();
         assertThat(privilege("posting", "UPDATE")).isFalse();
         assertThat(privilege("user_account", "SELECT")).as("no sign-ins or password hashes").isFalse();
+        // Documents: what the documents page shows, never where the file is kept
+        assertThat(columnPrivilege("document", "status")).isTrue();
+        assertThat(columnPrivilege("document", "total_amount")).isTrue();
+        assertThat(columnPrivilege("document", "storage_key")).isFalse();
+        assertThat(privilege("document", "UPDATE")).isFalse();
+    }
+
+    private boolean columnPrivilege(String table, String column) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("select has_column_privilege('tameio_assistant', ?, ?, 'SELECT')",
+            Boolean.class, table, column));
     }
 
     private boolean privilege(String table, String privilege) {

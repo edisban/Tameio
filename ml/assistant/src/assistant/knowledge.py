@@ -5,8 +5,15 @@ each is turned into a vector by a small multilingual embedding model that runs a
 question is embedded the same way and the passages closest to it by cosine similarity are returned with their source,
 so the answer can cite them. A few dozen passages fit in memory; a vector database would earn its place only with
 many more.
+
+The search is hybrid: the cosine similarity plus a share of the question's words found in the passage. A small
+embedding model blurs short Greek questions ("επιτόκιο δανείων" came closer to "Σκοποί δανείου" than to the section
+that names the rate); the words keep an exact term on top. Words are compared without accents and by their first
+letters, a crude stem that copes with Greek endings (δάνειο, δανείου, δάνεια).
 """
 
+import re
+import unicodedata
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Protocol
@@ -17,6 +24,45 @@ from langchain_text_splitters import MarkdownHeaderTextSplitter
 KNOWLEDGE = Path(__file__).parent / "knowledge"
 EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 TOP_K = 3
+# How much the words count next to the cosine (which runs from about 0.2 to 0.8 here)
+WORD_WEIGHT = 0.5
+STEM = 5
+# Words that say nothing about the subject, written without accents as they are compared
+STOPWORDS = frozenset(
+    {
+        "ποιο",
+        "ποια",
+        "ποιος",
+        "ειναι",
+        "εχετε",
+        "εχουν",
+        "εχει",
+        "μπορω",
+        "πως",
+        "οταν",
+        "στην",
+        "στον",
+        "στις",
+        "στους",
+        "αυτη",
+        "αυτο",
+        "τους",
+        "και",
+        "για",
+        "την",
+        "του",
+        "της",
+        "των",
+        "απο",
+        "μου",
+    }
+)
+
+
+def stems(text: str) -> set[str]:
+    """The words of a text, without accents and case, cut to their first letters; short and common words left out."""
+    plain = "".join(c for c in unicodedata.normalize("NFD", text.casefold()) if unicodedata.category(c) != "Mn")
+    return {w[:STEM] for w in re.findall(r"\w+", plain) if len(w) >= 3 and w not in STOPWORDS}
 
 
 class Embedder(Protocol):
@@ -64,6 +110,7 @@ class KnowledgeBase:
         self.embedder = embedder
         self.passages = passages(folder)
         self.vectors = self._normalised(embedder.embed([f"{p.section}. {p.text}" for p in self.passages]))
+        self.words = [stems(f"{p.section} {p.text}") for p in self.passages]
 
     @staticmethod
     def _normalised(vectors: np.ndarray) -> np.ndarray:
@@ -72,6 +119,9 @@ class KnowledgeBase:
     def search(self, query: str, k: int = TOP_K) -> list[Passage]:
         if not query.strip():
             return []
-        scores = self.vectors @ self._normalised(self.embedder.embed([query]))[0]
+        cosine = self.vectors @ self._normalised(self.embedder.embed([query]))[0]
+        asked = stems(query)
+        shared = np.array([len(asked & words) / len(asked) if asked else 0.0 for words in self.words], dtype=np.float32)
+        scores = cosine + WORD_WEIGHT * shared
         best = np.argsort(-scores)[:k]
         return [Passage(**{**asdict(self.passages[i]), "score": round(float(scores[i]), 4)}) for i in best]
