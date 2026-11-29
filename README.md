@@ -52,7 +52,7 @@ flowchart LR
     s3[(SeaweedFS<br/>file storage)]
     mq{RabbitMQ}
     ai[Document AI<br/>Python]
-    agent[Assistant<br/>Python · LangGraph · Claude]
+    agent[Assistant<br/>Python · LangGraph · Groq or Claude]
     prom[Prometheus → Grafana]
 
     browser --> nginx --> api
@@ -104,17 +104,23 @@ instalments as due, takes a PostgreSQL advisory lock first.
 
 | Part | Technology | Used for |
 | --- | --- | --- |
-| Backend | Java 21, Spring Boot 4, Spring Modulith, Spring Security, Spring Data JPA, Flyway | The API and all business rules |
-| Database | PostgreSQL 17 | All data; the schema is versioned with Flyway |
-| Messaging | RabbitMQ 4 | The queue of documents waiting to be read, with retries and a dead-letter queue |
-| File storage | SeaweedFS (S3 API) | The uploaded files |
-| Frontend | React 19, TypeScript, Vite, MUI, TanStack Query, React Hook Form + Zod | The screens for businesses and bank staff |
-| Web server | nginx | Serves the React app and forwards `/api` to the backend |
-| Document AI | Python, FastAPI, Tesseract OCR, scikit-learn | Reads receipts and suggests an expense category |
-| Assistant | Python, FastAPI, Pydantic, LangGraph, LangChain, Anthropic SDK (Claude), SQLAlchemy, fastembed (ONNX) | A tool-using agent over the business's figures, with retrieval over the bank's documents |
-| Monitoring | Micrometer, Prometheus, Grafana | Requests, latency, memory, the reading queue and the bank's figures |
-| Tests | JUnit 5, Testcontainers, Vitest, Testing Library, Playwright, pytest, k6 | Unit, API, end-to-end and load tests |
-| CI | GitHub Actions | Runs every test on every push |
+| Backend | Java 21, Spring Boot 4, Spring Modulith, Spring Data JPA (Hibernate), Flyway, Lombok | The API and all business rules, split into modules a test keeps apart |
+| Security | Spring Security, JWT in an HttpOnly cookie, CSRF tokens, Argon2id (Bouncy Castle) | Sign-in, roles, sessions that can be ended at once |
+| API docs | springdoc-openapi (Swagger UI) | The API, described and callable from the browser |
+| Database | PostgreSQL 17 | All data; triggers keep the ledger balanced and append-only; advisory locks |
+| Messaging | RabbitMQ 4 (quorum queue), Spring Modulith outbox | The queue of documents waiting to be read, with retries and a dead-letter queue |
+| File storage | SeaweedFS through the AWS S3 SDK | The uploaded files |
+| Frontend | React 19, TypeScript, Vite, MUI, React Router | The screens for businesses and bank staff |
+| Frontend state | TanStack Query (server data), Zustand (notices), React Hook Form + Zod (forms) | Caching and refreshing API data, sign-in and sign-out notices, form validation |
+| Web server | nginx | Serves the React app and forwards `/api` to the backend instances |
+| Document AI | Python, FastAPI, Pydantic, Tesseract OCR, Pillow, pypdfium2, scikit-learn (TF-IDF + logistic regression), pandas | Reads receipts, suggests an expense category, and analyses its own mistakes |
+| LLM experiment | Qwen2.5-0.5B, PyTorch, Hugging Face Transformers, PEFT (LoRA), TRL, Datasets, Google Colab | The rules-versus-LLM comparison and the fine-tuning; not part of the running app |
+| Credit risk model | pandas, numpy, scikit-learn, scipy, matplotlib, seaborn, MLflow | Trains, measures and exports the probability-of-default model that the Java core runs |
+| Assistant (Lucy) | Python, FastAPI, Pydantic, LangGraph, Groq SDK, Anthropic SDK, SQLAlchemy, LangChain text splitters, fastembed (ONNX), numpy | A tool-using agent over the business's figures, with retrieval over the bank's documents |
+| Monitoring | Micrometer, Spring Boot Actuator, Prometheus, Grafana, prometheus-client (Python) | Requests, latency, memory, the reading queue, the bank's figures and the assistant's calls |
+| Tests | JUnit 5, Testcontainers, JaCoCo, Vitest, Testing Library, MSW, Playwright, pytest, k6 | Unit, API, component, end-to-end and load tests; coverage of at least 80% in the backend |
+| Code quality | Spotless, ESLint, TypeScript strict, ruff | Formatting and lint, checked in CI |
+| Delivery | Docker, Docker Compose, GitHub Actions, Dependabot | One command to run everything; every test on every push; dependency updates |
 
 ## Run it
 
@@ -203,7 +209,7 @@ a **LangGraph** agent asks a language model what to look up: **Groq** (`openai/g
   **ONNX** on the CPU, and searched by a hybrid of cosine similarity and the question's words; answers cite the
   document.
 - **Evaluation**: the answering section comes first for 12 of 13 questions (9 of 12 with embeddings alone); on Groq
-  the agent passes 9 of 10 cases against a sample database. Details in the [model card](docs/models/assistant.md).
+  the agent passes 9 of 10 cases against a sample database.
 - **Observability**: calls, tokens, tool calls and latency per provider in Prometheus.
 
 Details in the [model card](docs/models/assistant.md) and [ADR 0012](docs/adr/0012-assistant-reads-only-for-the-signed-in-business.md).
