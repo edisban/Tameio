@@ -101,6 +101,10 @@ def test_movements_are_found_by_words_and_direction_with_their_totals(db) -> Non
     assert march_in["moneyIn"] == 4300.0, "300 at 22:30 UTC on 28 February is in; 450 at 22:30 UTC on 31 March is not"
     assert march_in["biggest"]["counterparty"] == "Catering Αιγαίου"
 
+    # Totals per counterparty cover every match, not only the ones listed
+    year_out = search_movements(db, JACKS, "2026-01-01", "2026-11-28", "", "out", today=TODAY)
+    assert year_out["byCounterparty"] == [{"counterparty": "ΔΕΗ Α.Ε.", "count": 2, "total": -2100.0}]
+
     june = search_movements(db, JACKS, "2026-06-01", "2026-06-30", "", "all", today=TODAY)
     assert june["latest"][0]["loan"] is True
     assert "error" in search_movements(db, JACKS, "χθες", "2026-03-31", "", "all", today=TODAY)
@@ -141,7 +145,19 @@ def test_a_paid_out_loan_shows_what_is_owed_and_still_to_come(db) -> None:  # ty
         "stillToComeAmount": 1235.08,
         "lastDueOn": (TODAY + timedelta(days=42)).isoformat(),
     }
-    assert loan_status(db, UUID(sample.OTHER_SHOP), today=TODAY)["loans"] == []
+    # A second loan falls due the same day: both instalments, and their total, are what leaves the account
+    status = loan_status(db, JACKS, today=TODAY)
+    assert [loan["nextInstalment"]["amount"] for loan in status["loans"]] == [617.54, 431.0]
+    assert status["nextPayment"] == {
+        "dueOn": (TODAY + timedelta(days=12)).isoformat(),
+        "amount": 1048.54,
+        "instalments": 2,
+    }
+    assert loan_status(db, UUID(sample.OTHER_SHOP), today=TODAY) == {
+        "today": TODAY.isoformat(),
+        "loans": [],
+        "nextPayment": None,
+    }
 
 
 def test_no_tool_takes_a_business_and_every_schema_is_strict() -> None:

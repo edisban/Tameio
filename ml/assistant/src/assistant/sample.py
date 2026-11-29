@@ -76,7 +76,8 @@ def database(today: date) -> Engine:
             ('x5', '{OTHER_SHOP}', '{days[0]}', 7777.00, 0.00, 'RENT')
         """))  # fmt: skip
         db.execute(text(f"""INSERT INTO loan_application VALUES
-            ('l1', '{JACKS_CAFE}', 20000.00, 36, 'EQUIPMENT', 617.54, 'DISBURSED', '2026-06-01', '2026-06-01')
+            ('l1', '{JACKS_CAFE}', 20000.00, 36, 'EQUIPMENT', 617.54, 'DISBURSED', '2026-06-01', '2026-06-01'),
+            ('l2', '{JACKS_CAFE}', 5000.00, 12, 'WORKING_CAPITAL', 431.00, 'DISBURSED', '2026-01-10', '2026-01-10')
         """))  # fmt: skip
         # One instalment owed now, then two still to come
         owed = (today - timedelta(days=18)).isoformat()
@@ -85,6 +86,7 @@ def database(today: date) -> Engine:
         db.execute(text(f"""INSERT INTO loan_instalment VALUES
             ('i0', 'l1', '{owed}', 617.54, 'DUE'),
             ('i1', 'l1', '{next_month}', 617.54, 'SCHEDULED'),
-            ('i2', 'l1', '{after}', 617.54, 'SCHEDULED')
+            ('i2', 'l1', '{after}', 617.54, 'SCHEDULED'),
+            ('i3', 'l2', '{next_month}', 431.00, 'SCHEDULED')
         """))  # fmt: skip
     return engine

@@ -83,6 +83,20 @@ describe('AssistantChat', () => {
     ])
   })
 
+  it('shows her answer as plain text, without the marks of Markdown emphasis', async () => {
+    server.use(
+      http.post(url, () =>
+        HttpResponse.json({ reply: 'Δείτε την καρτέλα **Δάνεια**.', toolsUsed: ['cash_flow_by_month'], sources: [] }),
+      ),
+    )
+    const { user } = await openChat()
+
+    await user.click(screen.getByText('Τι επιτόκιο έχουν τα δάνεια;'))
+
+    expect(await screen.findByText('Δείτε την καρτέλα Δάνεια.')).toBeInTheDocument()
+    expect(screen.getByText(/Κοίταξε: έσοδα και έξοδα ανά μήνα/)).toBeInTheDocument()
+  })
+
   it('says so when she cannot answer', async () => {
     server.use(http.post(url, () => HttpResponse.json({ code: 'ASSISTANT_UNAVAILABLE' }, { status: 503 })))
     const { user } = await openChat()

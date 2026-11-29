@@ -21,7 +21,8 @@ from assistant.knowledge import KnowledgeBase
 
 MAX_MONTHS = 24
 LAST_MOVEMENTS = 5
-LISTED_MOVEMENTS = 30
+LISTED_MOVEMENTS = 15
+COUNTERPARTIES = 20
 ATHENS = ZoneInfo("Europe/Athens")
 
 
@@ -198,6 +199,15 @@ def search_movements(
         if all(w in haystack for w in wanted):
             matches.append(row)
 
+    # Totals per counterparty over every match, so a total is never added up by the model from a partial listing
+    by_counterparty: dict[str, dict[str, Any]] = {}
+    for r in matches:
+        name = r.counterparty_name or r.description
+        entry = by_counterparty.setdefault(name, {"counterparty": name, "count": 0, "total": Decimal(0)})
+        entry["count"] += 1
+        entry["total"] += Decimal(r.amount)
+    ranked = sorted(by_counterparty.values(), key=lambda e: abs(e["total"]), reverse=True)[:COUNTERPARTIES]
+
     money_in = sum((Decimal(r.amount) for r in matches if Decimal(r.amount) > 0), Decimal(0))
     money_out = -sum((Decimal(r.amount) for r in matches if Decimal(r.amount) < 0), Decimal(0))
     biggest = max(matches, key=lambda r: abs(Decimal(r.amount)), default=None)
@@ -217,6 +227,7 @@ def search_movements(
         "count": len(matches),
         "moneyIn": _money(money_in),
         "moneyOut": _money(money_out),
+        "byCounterparty": [{**e, "total": _money(e["total"])} for e in ranked],
         "biggest": listed(biggest) if biggest is not None else None,
         "latest": [listed(r) for r in reversed(matches[-LISTED_MOVEMENTS:])],
     }
@@ -348,7 +359,21 @@ def loan_status(engine: Engine, business_id: UUID, today: date | None = None) ->
                     "lastDueOn": str(instalments[-1].due_on),
                 }
             result.append(entry)
-    return {"today": _today(today).isoformat(), "loans": result}
+    upcoming = [e["nextInstalment"] for e in result if e["nextInstalment"]]
+    soonest = min((n["dueOn"] for n in upcoming), default=None)
+    same_day = [n for n in upcoming if n["dueOn"] == soonest]
+    return {
+        "today": _today(today).isoformat(),
+        "loans": result,
+        # Several loans can fall due the same day: the total is what leaves the account then
+        "nextPayment": {
+            "dueOn": soonest,
+            "amount": _money(sum(n["amount"] for n in same_day)),
+            "instalments": len(same_day),
+        }
+        if soonest
+        else None,
+    }
 
 
 def _object(properties: dict[str, Any]) -> dict[str, Any]:
@@ -380,7 +405,8 @@ SPECS: list[dict[str, Any]] = [
         "name": "search_movements",
         "description": "Finds the account movements between two days whose description, counterparty or reference "
         "contains all the given words (empty for any), money in, out or both. Returns how many, the totals in and "
-        'out, the biggest and the latest 30. For "how much did I pay ΔΕΗ this year" or "my biggest receipt in July".',
+        "out, the total per counterparty (top 20, over every match), the biggest and the latest 15. For "
+        '"how much did I pay ΔΕΗ this year" or "my biggest receipt in July".',
         "input_schema": _object(
             {
                 "from_date": DAY,

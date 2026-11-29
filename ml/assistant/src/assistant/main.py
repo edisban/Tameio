@@ -64,7 +64,8 @@ async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
     state["knowledge"] = KnowledgeBase(FastEmbedder())
     if config.provider == "groq":
         key = config.groq_api_key
-        state["client"] = groq.Groq(api_key=key.get_secret_value()) if key else None
+        # Groq's free tier allows a few thousand tokens a minute and says how long to wait: the SDK waits and retries
+        state["client"] = groq.Groq(api_key=key.get_secret_value(), max_retries=5) if key else None
     else:
         key = config.anthropic_api_key
         state["client"] = anthropic.Anthropic(api_key=key.get_secret_value()) if key else None
@@ -92,9 +93,13 @@ def chat(request: ChatRequest) -> ChatReply:
     tools = runner(state["engine"], state["knowledge"], request.business_id)
     conversation = [m.model_dump() for m in request.messages]
     started = time.perf_counter()
-    if config.provider == "groq":
-        answer = groq_agent.answer(client, groq_agent.Settings(model=config.groq_model), tools, conversation)
-    else:
-        answer = agent.answer(client, agent.Settings(model=config.model, effort=config.effort), tools, conversation)
+    try:
+        if config.provider == "groq":
+            answer = groq_agent.answer(client, groq_agent.Settings(model=config.groq_model), tools, conversation)
+        else:
+            answer = agent.answer(client, agent.Settings(model=config.model, effort=config.effort), tools, conversation)
+    except (groq.RateLimitError, anthropic.RateLimitError) as busy:
+        # Still over the provider's limit after the retries: the backend tells the user to try again shortly
+        raise HTTPException(status_code=503, detail="The language model is busy; try again in a minute") from busy
     metrics.CONVERSATION_SECONDS.observe(time.perf_counter() - started)
     return ChatReply(reply=answer.reply, tools_used=answer.tools_used, sources=answer.sources)

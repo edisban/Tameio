@@ -15,10 +15,16 @@ const EXAMPLES = ['Πόσα χρήματα έχω στον λογαριασμό;
 
 const TOOL_LABELS: Record<string, string> = {
   account_overview: 'λογαριασμός',
-  expenses_by_category: 'έξοδα',
+  cash_flow_by_month: 'έσοδα και έξοδα ανά μήνα',
+  search_movements: 'κινήσεις',
+  expense_book: 'βιβλίο εξόδων',
+  documents_overview: 'παραστατικά',
   loan_status: 'δάνεια',
   search_bank_documents: 'όροι τράπεζας',
 }
+
+/** The chat shows plain text; a model that still writes **bold** or # headings should not show the marks. */
+const plain = (text: string) => text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,6}\s+/gm, '')
 
 /** Once someone closes the greeting, it stays closed for the rest of the visit. */
 const GREETING_CLOSED = 'tameio.assistant.greeting-closed'
@@ -74,7 +80,7 @@ function Bubble({ turn }: { turn: Turn }) {
         }}
       >
         <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
-          {turn.content}
+          {mine ? turn.content : plain(turn.content)}
         </Typography>
         {details && (details.toolsUsed.length > 0 || details.sources.length > 0) && (
           <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 0.5 }}>
