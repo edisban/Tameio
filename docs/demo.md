@@ -61,6 +61,12 @@ Show the diagram at the top of the README.
 > The confirmed receipt is already here: the accounting module listens for the event; it never reads the
 > documents module's tables.
 
+**If there is time (30 s), Lucy:** the round button at the bottom right → "πόσα ξόδεψα τον Μάρτιο φέτος;", then
+"4 Μαρτίου συγκεκριμένα;". Each answer says which data it looked at.
+
+> Lucy is an agent: the model picks one of seven tools, each a read-only SQL query for this business only, and
+> the totals are added up in code, not by the model. It needs `GROQ_API_KEY` in `.env`.
+
 ## 4:30 The loan application (1 min): window A
 
 1. Tab **Δάνεια** → **Νέα αίτηση** → 10.000 €, 24 months, a purpose → **Αποθήκευση πρόχειρης**.
