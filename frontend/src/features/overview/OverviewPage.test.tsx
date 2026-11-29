@@ -117,6 +117,17 @@ describe('OverviewPage', () => {
     expect(screen.getByText('+1.500,00 €')).toBeInTheDocument()
   })
 
+  it('adds up the instalments of every loan that falls due on the same day', async () => {
+    const second = { ...loan, id: 'l2', repayment: { nextDueOn: '2026-12-10', nextAmount: 300, instalmentsDue: 0 } }
+    const later = { ...loan, id: 'l3', repayment: { nextDueOn: '2027-01-05', nextAmount: 999, instalmentsDue: 0 } }
+    serve({ loans: [loan, second, later] })
+    renderPage()
+
+    expect(await screen.findByText('747,73 €')).toBeInTheDocument()
+    expect(screen.getByText('στις 10 Δεκεμβρίου 2026 · 2 δόσεις μαζί')).toBeInTheDocument()
+    expect(screen.getByText('3 δάνεια σε αποπληρωμή')).toBeInTheDocument()
+  })
+
   it('says so when no money moved and no loan is being repaid', async () => {
     serve({
       flow: { balance: 0, months: cashFlow.months.map(m => ({ ...m, income: 0, expenses: 0, closingBalance: 0 })) },

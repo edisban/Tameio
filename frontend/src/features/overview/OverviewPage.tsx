@@ -187,17 +187,18 @@ function Categories({ businessId }: { businessId: string }) {
   )
 }
 
-/** The soonest instalment of any loan being repaid, and a warning when some are due. */
+/** The soonest day an instalment falls due, with every loan's instalment that day added up, and a warning when some
+ * are due. Two loans can fall due the same day: showing one of them would understate what leaves the account. */
 function NextInstalment({ businessId }: { businessId: string }) {
   const applications = useApplications(businessId)
   if (applications.isError) return <Alert severity="error">Δεν ήταν δυνατό να φορτωθούν τα δάνεια.</Alert>
   if (!applications.data) return <Skeleton variant="rounded" height={96} />
   const repaying = applications.data.filter(a => a.status === 'DISBURSED' && a.repayment)
   const due = repaying.reduce((sum, a) => sum + (a.repayment?.instalmentsDue ?? 0), 0)
-  const next = repaying
-    .map(a => a.repayment!)
-    .filter(r => r.nextDueOn && r.nextAmount !== null)
-    .sort((a, b) => a.nextDueOn!.localeCompare(b.nextDueOn!))[0]
+  const upcoming = repaying.map(a => a.repayment!).filter(r => r.nextDueOn && r.nextAmount !== null)
+  const soonest = upcoming.map(r => r.nextDueOn!).sort()[0]
+  const sameDay = upcoming.filter(r => r.nextDueOn === soonest)
+  const next = soonest ? { dueOn: soonest, amount: sameDay.reduce((sum, r) => sum + r.nextAmount!, 0), count: sameDay.length } : null
 
   if (repaying.length === 0) {
     return <Typography color="text.secondary">Δεν αποπληρώνετε κάποιο δάνειο.</Typography>
@@ -208,9 +209,12 @@ function NextInstalment({ businessId }: { businessId: string }) {
       {next && (
         <Box>
           <Typography variant="h5" component="p" sx={{ fontWeight: 600, ...num }}>
-            {formatMoney(next.nextAmount!)}
+            {formatMoney(next.amount)}
           </Typography>
-          <Typography color="text.secondary">στις {formatLongDay(next.nextDueOn!)}</Typography>
+          <Typography color="text.secondary">
+            στις {formatLongDay(next.dueOn)}
+            {next.count > 1 && ` · ${next.count} δόσεις μαζί`}
+          </Typography>
         </Box>
       )}
       <Typography variant="body2" color="text.secondary">
