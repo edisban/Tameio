@@ -7,7 +7,6 @@ requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi==0.162.0",
     "uvicorn==0.54.0",
-    "python-multipart==0.0.33",
     "pydantic==2.14.2",
     "pytesseract==0.3.13",
     "pillow==13.0.0",

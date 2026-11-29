@@ -30,6 +30,11 @@ def _money(value: Decimal | float | None) -> float:
     return round(float(value or 0), 2)
 
 
+def _movement(amount: Decimal | float) -> dict[str, Any]:
+    """A movement's amount as the model should say it: always positive, with which way the money went."""
+    return {"amount": _money(abs(Decimal(amount))), "direction": "in" if Decimal(amount) > 0 else "out"}
+
+
 def _today(today: date | None) -> date:
     return today or datetime.now(ATHENS).date()
 
@@ -113,7 +118,7 @@ def account_overview(engine: Engine, business_id: UUID) -> dict[str, Any]:
             {"name": a.name, "iban": a.iban, "balance": _money(a.balance), "status": a.status} for a in accounts
         ],
         "latestMovements": [
-            {"date": _athens(m.booked_at).date().isoformat(), "description": m.description, "amount": _money(m.amount)}
+            {"date": _athens(m.booked_at).date().isoformat(), "description": m.description, **_movement(m.amount)}
             for m in movements
         ],
     }
@@ -199,14 +204,18 @@ def search_movements(
         if all(w in haystack for w in wanted):
             matches.append(row)
 
-    # Totals per counterparty over every match, so a total is never added up by the model from a partial listing
+    # Totals per counterparty over every match, so a total is never added up by the model from a partial listing.
+    # Received and paid are both positive: a model handed -2100 tends to write "-2.100 €" for a payment.
     by_counterparty: dict[str, dict[str, Any]] = {}
     for r in matches:
         name = r.counterparty_name or r.description
-        entry = by_counterparty.setdefault(name, {"counterparty": name, "count": 0, "total": Decimal(0)})
+        entry = by_counterparty.setdefault(
+            name, {"counterparty": name, "count": 0, "received": Decimal(0), "paid": Decimal(0)}
+        )
         entry["count"] += 1
-        entry["total"] += Decimal(r.amount)
-    ranked = sorted(by_counterparty.values(), key=lambda e: abs(e["total"]), reverse=True)[:COUNTERPARTIES]
+        amount = Decimal(r.amount)
+        entry["received" if amount > 0 else "paid"] += abs(amount)
+    ranked = sorted(by_counterparty.values(), key=lambda e: e["received"] + e["paid"], reverse=True)[:COUNTERPARTIES]
 
     money_in = sum((Decimal(r.amount) for r in matches if Decimal(r.amount) > 0), Decimal(0))
     money_out = -sum((Decimal(r.amount) for r in matches if Decimal(r.amount) < 0), Decimal(0))
@@ -217,7 +226,7 @@ def search_movements(
             "date": _athens(row.booked_at).date().isoformat(),
             "description": row.description,
             "counterparty": row.counterparty_name,
-            "amount": _money(row.amount),
+            **_movement(row.amount),
             "loan": row.kind == "LOAN_DISBURSEMENT",
         }
 
@@ -227,7 +236,7 @@ def search_movements(
         "count": len(matches),
         "moneyIn": _money(money_in),
         "moneyOut": _money(money_out),
-        "byCounterparty": [{**e, "total": _money(e["total"])} for e in ranked],
+        "byCounterparty": [{**e, "received": _money(e["received"]), "paid": _money(e["paid"])} for e in ranked],
         "biggest": listed(biggest) if biggest is not None else None,
         "latest": [listed(r) for r in reversed(matches[-LISTED_MOVEMENTS:])],
     }
@@ -405,7 +414,8 @@ SPECS: list[dict[str, Any]] = [
         "name": "search_movements",
         "description": "Finds the account movements between two days whose description, counterparty or reference "
         "contains all the given words (empty for any), money in, out or both. Returns how many, the totals in and "
-        "out, the total per counterparty (top 20, over every match), the biggest and the latest 15. For "
+        "out, what was received from and paid to each counterparty (top 20, over every match), the biggest and the "
+        "latest 15; amounts are positive with a direction (in or out). For "
         '"how much did I pay ΔΕΗ this year" or "my biggest receipt in July".',
         "input_schema": _object(
             {

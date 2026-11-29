@@ -79,9 +79,13 @@ class StaffApiTest {
     }
 
     private MvcTestResult createStaff(String email, String role, String limit) {
+        return createStaff(email, "Νίκος Αναλυτής", role, limit);
+    }
+
+    private MvcTestResult createStaff(String email, String fullName, String role, String limit) {
         return mvc.post().uri("/api/v1/admin/staff").cookie(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
             .content("""
-                {"email": "%s", "fullName": "Νίκος Αναλυτής", "role": "%s", "approvalLimit": %s}""".formatted(email, role, limit))
+                {"email": "%s", "fullName": "%s", "role": "%s", "approvalLimit": %s}""".formatted(email, fullName, role, limit))
             .exchange();
     }
 
@@ -119,7 +123,9 @@ class StaffApiTest {
 
     @Test
     void createsStaffAndListsThem() throws Exception {
-        MvcTestResult created = createStaff(freshEmail(), "MANAGER", "50000.00");
+        // The list is sorted by name, 50 to a page, and other tests keep adding staff: a name that sorts first
+        // keeps this one on the first page however many there are
+        MvcTestResult created = createStaff(freshEmail(), "Aaron Listed", "MANAGER", "50000.00");
 
         assertThat(created).hasStatus(HttpStatus.CREATED);
         assertThat(created).bodyJson().extractingPath("$.user.role").isEqualTo("MANAGER");

@@ -56,7 +56,13 @@ class Words:
 def test_the_overview_shows_only_this_business(db) -> None:  # type: ignore[no-untyped-def]
     overview = account_overview(db, JACKS)
     assert [a["balance"] for a in overview["accounts"]] == [8420.50]
-    assert [m["amount"] for m in overview["latestMovements"]] == [640.0, -1200.0, 20000.0, 450.0, 1500.0]
+    assert [(m["amount"], m["direction"]) for m in overview["latestMovements"]] == [
+        (640.0, "in"),
+        (1200.0, "out"),
+        (20000.0, "in"),
+        (450.0, "in"),
+        (1500.0, "in"),
+    ]
 
 
 def test_a_month_of_money_in_and_out_is_cut_in_athens_time(db) -> None:  # type: ignore[no-untyped-def]
@@ -94,7 +100,7 @@ def test_movements_are_found_by_words_and_direction_with_their_totals(db) -> Non
     assert paid["count"] == 2
     assert paid["moneyOut"] == 2100.0
     assert paid["moneyIn"] == 0.0
-    assert paid["biggest"]["amount"] == -1200.0
+    assert (paid["biggest"]["amount"], paid["biggest"]["direction"]) == (1200.0, "out")
     assert [m["date"] for m in paid["latest"]] == [(TODAY - timedelta(days=20)).isoformat(), "2026-03-15"]
 
     march_in = search_movements(db, JACKS, "2026-03-01", "2026-03-31", "", "in", today=TODAY)
@@ -103,7 +109,8 @@ def test_movements_are_found_by_words_and_direction_with_their_totals(db) -> Non
 
     # Totals per counterparty cover every match, not only the ones listed
     year_out = search_movements(db, JACKS, "2026-01-01", "2026-11-28", "", "out", today=TODAY)
-    assert year_out["byCounterparty"] == [{"counterparty": "ΔΕΗ Α.Ε.", "count": 2, "total": -2100.0}]
+    # Paid and received are both positive, so a payment is never read out with a minus
+    assert year_out["byCounterparty"] == [{"counterparty": "ΔΕΗ Α.Ε.", "count": 2, "received": 0.0, "paid": 2100.0}]
 
     june = search_movements(db, JACKS, "2026-06-01", "2026-06-30", "", "all", today=TODAY)
     assert june["latest"][0]["loan"] is True
