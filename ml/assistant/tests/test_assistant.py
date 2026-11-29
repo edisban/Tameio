@@ -177,6 +177,17 @@ def test_each_section_of_the_documents_is_a_passage_with_its_source() -> None:
     assert rate.source == "loans.md" and "7%" in rate.text
 
 
+def test_a_passage_carries_the_document_title_and_leaves_out_text_before_the_first_section(tmp_path) -> None:
+    (tmp_path / "fees.md").write_text(
+        "# Χρεώσεις\n\nΕισαγωγή χωρίς ενότητα.\n\n## Μεταφορές\n\nΔωρεάν\nπάντα.\n\n## Κάρτες\n\n5 € τον χρόνο.\n",
+        encoding="utf-8",
+    )
+    assert [(p.section, p.text) for p in passages(tmp_path)] == [
+        ("Χρεώσεις · Μεταφορές", "Δωρεάν πάντα."),
+        ("Χρεώσεις · Κάρτες", "5 € τον χρόνο."),
+    ]
+
+
 def test_the_search_returns_the_closest_passages_first() -> None:
     knowledge = KnowledgeBase(Words())
     best = knowledge.search("Ποιο είναι το ονομαστικό επιτόκιο;", k=1)[0]

@@ -1,6 +1,6 @@
 """Retrieval over the bank's documents: the R in RAG.
 
-The Markdown files in `knowledge/` are split into passages, one per section (LangChain's Markdown splitter), and
+The Markdown files in `knowledge/` are split into passages, one per `##` section, and
 each is turned into a vector by a small multilingual embedding model that runs as ONNX on the CPU (fastembed). A
 question is embedded the same way and the passages closest to it by cosine similarity are returned with their source,
 so the answer can cite them. A few dozen passages fit in memory; a vector database would earn its place only with
@@ -19,7 +19,6 @@ from pathlib import Path
 from typing import Protocol
 
 import numpy as np
-from langchain_text_splitters import MarkdownHeaderTextSplitter
 
 KNOWLEDGE = Path(__file__).parent / "knowledge"
 EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -93,16 +92,31 @@ class Passage:
 
 
 def passages(folder: Path = KNOWLEDGE) -> list[Passage]:
-    """One passage per `##` section, split by LangChain's Markdown splitter; the document's `#` title and the
-    section's title travel with it."""
-    splitter = MarkdownHeaderTextSplitter([("#", "title"), ("##", "section")])
-    found = []
-    for path in sorted(folder.glob("*.md")):
-        for part in splitter.split_text(path.read_text(encoding="utf-8")):
-            if "section" in part.metadata:
-                found.append(Passage(path.name, f"{part.metadata['title']} · {part.metadata['section']}",
-                                     " ".join(part.page_content.split())))  # fmt: skip
-    return found
+    """One passage per `##` section; the document's `#` title and the section's title travel with it.
+
+    The bank's documents are plain: a `#` title, then `##` sections of prose. Text before the first section is left
+    out, as it has nothing to cite.
+    """
+    return [
+        Passage(path.name, f"{title} · {section}", text)
+        for path in sorted(folder.glob("*.md"))
+        for title, section, text in _sections(path.read_text(encoding="utf-8"))
+        if text
+    ]
+
+
+def _sections(markdown: str) -> list[tuple[str, str, str]]:
+    """(document title, section title, section text on one line) for each `##` section, in order."""
+    title, current, found = "", None, []
+    for line in markdown.splitlines():
+        if line.startswith("## "):
+            current = (title, line[3:].strip(), [])
+            found.append(current)
+        elif line.startswith("# "):
+            title, current = line[2:].strip(), None
+        elif current is not None:
+            current[2].append(line)
+    return [(t, s, " ".join(" ".join(body).split())) for t, s, body in found]
 
 
 class KnowledgeBase:
