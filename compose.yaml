@@ -73,13 +73,16 @@ services:
       - "127.0.0.1:8090:8090"
 
   assistant:
-    # The business's assistant (Python, FastAPI, a LangGraph agent on Claude); only the backend calls it. It reads
-    # the database as a role that can only read (created by the backend's migration V13). Without ANTHROPIC_API_KEY
-    # in .env it starts, and answers that it is not configured.
+    # The business's assistant, Lucy (Python, FastAPI, a LangGraph agent); only the backend calls it. It reads the
+    # database as a role that can only read (migrations V13, V14). The language model is Groq's by default
+    # (GROQ_API_KEY in .env), or Claude with TAMEIO_ASSISTANT_PROVIDER=anthropic and ANTHROPIC_API_KEY. Without a key
+    # it starts, and answers that it is not configured.
     build: ./ml/assistant
     image: tameio/assistant:dev
     environment:
       TAMEIO_ASSISTANT_DB_URL: postgresql+psycopg://tameio_assistant:${TAMEIO_ASSISTANT_DB_PASSWORD:-tameio_assistant}@postgres:5432/tameio
+      TAMEIO_ASSISTANT_PROVIDER: ${TAMEIO_ASSISTANT_PROVIDER:-groq}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "127.0.0.1:8091:8091"
