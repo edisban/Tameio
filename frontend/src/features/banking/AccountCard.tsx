@@ -31,7 +31,11 @@ export function AccountCard({ account, selected, onSelect }: { account: BankAcco
           background: frozen
             ? 'linear-gradient(135deg, #4b5563 0%, #6b7280 100%)'
             : 'linear-gradient(135deg, #0f1f3a 0%, #1b3a6e 55%, #2453a6 100%)',
-          boxShadow: selected ? '0 0 0 3px #ffffff, 0 0 0 5px #2453a6' : '0 8px 24px rgba(15, 31, 58, 0.18)',
+          // The selected ring: a gap in the page's own colour, then the action blue, so it reads in both themes
+          boxShadow: theme =>
+            selected
+              ? `0 0 0 3px ${theme.palette.background.default}, 0 0 0 5px ${theme.palette.primary.main}`
+              : '0 8px 24px rgba(15, 31, 58, 0.18)',
           transition: 'box-shadow 120ms ease',
         }}
       >

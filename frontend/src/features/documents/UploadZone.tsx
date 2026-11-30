@@ -57,7 +57,7 @@ export function UploadZone({ businessId }: { businessId: string }) {
         onDrop={onDrop}
         sx={{
           border: '1.5px dashed',
-          borderColor: dragging ? 'primary.main' : '#c5d0e2',
+          borderColor: dragging ? 'primary.main' : 'text.disabled',
           bgcolor: dragging ? 'primary.light' : 'background.paper',
           borderRadius: 3,
           p: { xs: 3, sm: 4 },

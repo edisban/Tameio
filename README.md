@@ -111,7 +111,7 @@ instalments as due, takes a PostgreSQL advisory lock first.
 | Messaging | RabbitMQ 4 (quorum queue), Spring Modulith outbox | The queue of documents waiting to be read, with retries and a dead-letter queue |
 | File storage | SeaweedFS through the AWS S3 SDK | The uploaded files |
 | Frontend | React 19, TypeScript, Vite, MUI, React Router | The screens for businesses and bank staff |
-| Frontend state | TanStack Query (server data), Zustand (notices), React Hook Form + Zod (forms) | Caching and refreshing API data, sign-in and sign-out notices, form validation |
+| Frontend state | TanStack Query (server data), Zustand (notices, light or dark theme), React Hook Form + Zod (forms) | Caching and refreshing API data, sign-in and sign-out notices, the theme each browser keeps, form validation |
 | Web server | nginx | Serves the React app and forwards `/api` to the backend instances |
 | Document AI | Python, FastAPI, Pydantic, Tesseract OCR, Pillow, pypdfium2, scikit-learn (TF-IDF + logistic regression), pandas | Reads receipts, suggests an expense category, and analyses its own mistakes |
 | LLM experiment | Qwen2.5-0.5B, PyTorch, Hugging Face Transformers, PEFT (LoRA), TRL, Datasets, Google Colab | The rules-versus-LLM comparison and the fine-tuning; not part of the running app |
