@@ -138,7 +138,7 @@ services:
     profiles: [app]
     # The dashboard and its data source are provisioned from files: nothing to set up by hand.
     # Anyone may look (anonymous viewer); to edit, sign in as admin / tameio.
-    image: grafana/grafana:12.1.0
+    image: grafana/grafana:13.3.2
     environment:
       GF_SECURITY_ADMIN_PASSWORD: tameio
       GF_AUTH_ANONYMOUS_ENABLED: "true"
