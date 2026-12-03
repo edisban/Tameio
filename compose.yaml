@@ -122,7 +122,7 @@ services:
   prometheus:
     profiles: [app]
     # Scrapes every backend replica and RabbitMQ every 15 s, and evaluates the alert rule
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.16.0
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=7d
