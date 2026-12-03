@@ -31,7 +31,7 @@ export function DocumentPreview({ businessId, documentId, mediaType, filename }:
   if (!url) return <Skeleton variant="rounded" height={560} />
 
   return (
-    <Card variant="outlined" sx={{ height: { xs: 420, md: 'calc(100vh - 220px)' }, minHeight: 420, bgcolor: '#eef1f6' }}>
+    <Card variant="outlined" sx={{ height: { xs: 420, md: 'calc(100vh - 220px)' }, minHeight: 420, bgcolor: 'background.default' }}>
       {mediaType === 'application/pdf' ? (
         <Box component="iframe" src={url} title={`Προεπισκόπηση: ${filename}`} sx={{ border: 0, width: '100%', height: '100%' }} />
       ) : (

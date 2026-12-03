@@ -24,6 +24,7 @@ import {
 import { useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { hasRole, isStaff, useSession, type Me } from '../auth/session'
+import { ColourModeToggle } from './ColourModeToggle'
 import { Logo } from './Logo'
 import { SignOutDialog, type SignOutScope } from './SignOutDialog'
 import { colourFor, initials } from './theme'
@@ -60,9 +61,10 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <Stack sx={{ height: '100%', bgcolor: 'secondary.main', color: '#ffffff', p: 2 }}>
-      <Box sx={{ px: 1, py: 1.5 }}>
+      <Stack direction="row" sx={{ px: 1, py: 1.5, alignItems: 'center', justifyContent: 'space-between' }}>
         <Logo />
-      </Box>
+        <ColourModeToggle />
+      </Stack>
 
       <List component="nav" aria-label="Κύριο μενού" sx={{ mt: 2, display: 'grid', gap: 0.5 }}>
         {navigationFor(me).map(item => (

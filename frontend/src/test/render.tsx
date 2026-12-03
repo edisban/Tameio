@@ -1,11 +1,10 @@
-import { CssBaseline, ThemeProvider } from '@mui/material'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { Notifications } from '../app/Notifications'
-import { theme } from '../app/theme'
+import { AppTheme } from '../app/AppTheme'
 
 type Options = {
   /** The address the app is at, e.g. "/businesses/42". */
@@ -22,15 +21,14 @@ export function renderWithProviders(ui: ReactElement, { path = '/', route = '*' 
   const user = userEvent.setup()
   const result = render(
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
+      <AppTheme>
         <MemoryRouter initialEntries={[path]}>
           <Routes>
             <Route path={route} element={ui} />
           </Routes>
         </MemoryRouter>
         <Notifications />
-      </ThemeProvider>
+      </AppTheme>
     </QueryClientProvider>,
   )
   return { user, queryClient, ...result }
