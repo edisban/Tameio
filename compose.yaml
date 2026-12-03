@@ -31,7 +31,7 @@ services:
 
   storage:
     # SeaweedFS speaks the S3 API, so the backend uses the AWS SDK and would run unchanged against AWS S3
-    image: chrislusf/seaweedfs:4.50
+    image: chrislusf/seaweedfs:4.55
     command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json"]
     ports:
       - "127.0.0.1:8333:8333"
