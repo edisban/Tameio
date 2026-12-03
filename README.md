@@ -120,7 +120,7 @@ instalments as due, takes a PostgreSQL advisory lock first.
 | Monitoring | Micrometer, Spring Boot Actuator, Prometheus, Grafana, prometheus-client (Python) | Requests, latency, memory, the reading queue, the bank's figures and the assistant's calls |
 | Tests | JUnit 5, Testcontainers, JaCoCo, Vitest, Testing Library, MSW, Playwright, pytest, k6 | Unit, API, component, end-to-end and load tests; coverage of at least 80% in the backend |
 | Code quality | Spotless, ESLint, TypeScript strict, ruff | Formatting and lint, checked in CI |
-| Delivery | Docker, Docker Compose, GitHub Actions, Dependabot | One command to run everything; every test on every push; dependency updates |
+| Delivery | Docker, Docker Compose, GitHub Actions, Dependabot | One command to run everything; every test on every push; minor and patch updates once a month |
 
 ## Run it
 
