@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.tameio</groupId>
@@ -28,9 +28,9 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
-		<spring-modulith.version>2.1.2</spring-modulith.version>
-		<springdoc.version>3.2.0</springdoc.version>
-		<aws-sdk.version>2.57.8</aws-sdk.version>
+		<spring-modulith.version>2.2.0</spring-modulith.version>
+		<springdoc.version>3.2.1</springdoc.version>
+		<aws-sdk.version>2.59.13</aws-sdk.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<bouncycastle.version>1.87</bouncycastle.version>
 	</properties>
@@ -91,7 +91,7 @@
 		<!-- Document reading jobs go through RabbitMQ: retries with back-off, a dead-letter queue, bounded concurrency -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-amqp</artifactId>
+			<artifactId>spring-boot-starter-rabbitmq</artifactId>
 		</dependency>
 		<!-- Transactional outbox: events are stored with the transaction and sent to RabbitMQ after it commits -->
 		<dependency>
@@ -206,7 +206,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-amqp-test</artifactId>
+			<artifactId>spring-boot-starter-rabbitmq-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
